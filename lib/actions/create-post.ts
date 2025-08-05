@@ -1,23 +1,23 @@
-'use server';
-
-import { redirect } from 'next/navigation';
+"use server"
 import { db } from '@/server';
 import { posts } from '@/server/schema';
+import { error } from 'console';
+import { eq } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
+import {redirect} from 'next/navigation';
 
-export async function createPost(formData: FormData) {
-    const title = formData.get('title') as string;
-    const content = formData.get('content') as string;
-    
-    // Insert the post into the database
-    await db.insert(posts).values({
-        title,
-        content,
-        createdAt: new Date(),
-        updatedAt: new Date()
-    });
-    
-    // Refresh the home page and redirect
-    revalidatePath('/');
-    redirect('/');
+export async function createPost(formData:FormData) {
+    const title = formData.get("title") as string
+    const content = formData.get("content") as string
+
+if (!title || !content) {
+    throw new Error("title and content are required")
+}
+   await db.insert(posts).values({
+    title,
+    content,
+    createdAt: new Date(),
+   })
+   revalidatePath('/')
+   redirect('/')
 }
